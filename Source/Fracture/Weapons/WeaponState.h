@@ -20,6 +20,14 @@ public:
     constexpr int Reserve() const { return Spare; }
     constexpr EWeaponAction Action() const { return Current; }
 
+    constexpr void SetSprinting(bool Enabled)
+    {
+        if (Enabled && Current != EWeaponAction::Sprint)
+            Begin(EWeaponAction::Sprint);
+        else if (!Enabled && Current == EWeaponAction::Sprint)
+            End(Ticket);
+    }
+
     constexpr unsigned Begin(EWeaponAction Requested)
     {
         if (!IsValid() || Requested == EWeaponAction::Ready || Current == Requested)
