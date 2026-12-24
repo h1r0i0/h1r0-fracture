@@ -1,0 +1,10 @@
+# H1R0 FRACTURE · LOST SIGNAL
+Одиночный сюжетный FPS для Windows x64. В работе P0. Игрового EXE пока нет.
+Из корня в PowerShell запусти `./Tools/Check.ps1`. Код 1 означает недостающие зависимости. Параметры -UE и -VS принимают корни установок.
+Для проверки обмена моделями запусти `& ./.local/blender-4.5.6-windows-x64/blender.exe -b -t 2 --factory-startup --python-exit-code 1 --python Tools/AssetSmoke.py`.
+[Состояние](Docs/PROJECT_STATE.md) · [Этапы](Docs/ROADMAP.md) · [Приёмка](Docs/ACCEPTANCE.md)
+
+## Полигон P1
+Для воспроизведения замени Tools/AssetSmoke.py в команде выше на Tools/Range.py. В Artifacts/Range создаются Range.blend и два FBX. Повторная генерация перезаписывает эти результаты. Редактируй исходник Tools/Range.py.
+Импортировать SM_Range и SM_Plate раздельно с UCX без автогенерации коллизий. Начало координат на полу. В Blender направление стрельбы +Y, позиции мишеней в метрах (-3,5,0) и (0,25,0). При импорте проверить ориентацию осей, габариты площадки 1400 × 3200 см, 9 и 2 выпуклых объёма соответственно. Повторить трассировки из отчёта в UE.
+Автономные проверки C++ выполняются командой clang++ -std=c++20 -Wall -Wextra -Werror -fsyntax-only Tests/WeaponState.cpp. На этой машине вместо clang++ использовать & ./.local/cc/package/zig.exe clang.

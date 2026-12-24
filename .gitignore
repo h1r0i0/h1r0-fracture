@@ -1,0 +1,15 @@
+.local/
+.h1r0/
+.vs/
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Artifacts/
+__pycache__/
+*.sln
+*.user
+*.blend[0-9]*
+.env*
+*.pfx
+*.key
