@@ -1,4 +1,15 @@
 # H1R0 FRACTURE · LOST SIGNAL
+[![Native C++ checks](https://github.com/h1r0i0/h1r0-fracture/actions/workflows/native.yml/badge.svg)](https://github.com/h1r0i0/h1r0-fracture/actions/workflows/native.yml)
+
+## Художественная проверка
+
+| [Ретранслятор A-07](Docs/Relay.md) | [Шлем M4 на манекене](Docs/Helmet.md) |
+|---|---|
+| ![A-07](Docs/Relay.jpeg) | ![M4](Docs/Helmet.jpeg) |
+
+Рендеры Blender Cycles. [Четыре позы оружия после импорта FBX](Docs/RifleRig.md) · [Сценарий и цели](Docs/LOST_SIGNAL.md) · [Автоматизация и ограничения UE](Docs/Pipeline.md).
+
+## Технический полигон
 Одиночный сюжетный FPS для Windows x64. В работе P0. Игрового EXE пока нет.
 
 ![Технический полигон с двумя мишенями и четырьмя укрытиями](Docs/Range.jpg)
