@@ -21,7 +21,9 @@ def clear(height, target):
 
 
 lines = ['#include "../../Source/Fracture/AI/HumanPatrol.h"',
-         'using namespace Fracture;', 'constexpr bool Replay() {', 'FHumanPatrol Guard;']
+         '#include "../../Source/Fracture/Combat/HitScan.h"',
+         'using namespace Fracture;', 'constexpr bool Replay() {', 'FHumanPatrol Guard;',
+         'FHitPoints Shooter(100), Target(100);', 'FWeaponState Gun(30,30,0,100);']
 for ms, height, expected_mode, shot in [
     (0, 1.65, 'Acquire', False), (350, 1.65, 'Engage', True),
     (400, .50, 'Engage', False), (450, .15, 'Search', False),
@@ -34,6 +36,17 @@ for ms, height, expected_mode, shot in [
     lines.append(f'if (Step{ms}.Mode != EGuardMode::{expected_mode} || '
                  f'Step{ms}.WantsShot != {int(shot)}) return false;')
     if shot:
-        lines.append('if (!Guard.ConfirmShot()) return false;')
+        lines.append(f'if (FireAt({ms}, Gun, Shooter, Target, 25, [] {{ return '
+                     'ETraceResult::Target; }) != EShotResult::Hit || !Guard.ConfirmShot()) return false;')
+lines.append('if (Target.Value() != 50 || Gun.Magazine() != 28) return false;')
+# Player can pull the trigger when the camera clears cover but the muzzle does not.
+for ms, height, expected in [(1000, .50, 'Obstructed'), (1100, 1.65, 'Hit')]:
+    point = (-3, 5, height)
+    if not clear(1.65, point):
+        raise ValueError("Expected a visible aim point")
+    path = 'Target' if clear(1.25, point) else 'Blocked'
+    lines.append(f'if (FireAt({ms}, Gun, Shooter, Target, 25, [] {{ return '
+                 f'ETraceResult::{path}; }}) != EShotResult::{expected}) return false;')
+lines.append('if (Target.Value() != 25 || Gun.Magazine() != 26) return false;')
 lines.extend(['return true;', '}', 'static_assert(Replay());'])
 (folder / 'Sight.cpp').write_text('\n'.join(lines), encoding='utf-8')
