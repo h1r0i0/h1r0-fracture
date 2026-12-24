@@ -3,7 +3,7 @@ from math import sin,cos,pi
 import bpy
 from mathutils import Vector as V
 
-def fit(arm,mesh,aurora=False):
+def fit(arm,mesh,aurora=False,inspect_part=None):
     ops=bpy.ops
     palm='Hand_R'
     mats=bpy.data.materials
@@ -25,14 +25,12 @@ def fit(arm,mesh,aurora=False):
                 raise ValueError(label)
             for k in range(n):
                 a=k*2*pi/n
+                x,y=cos(a),sin(a)
                 if aurora and label in ('Index','Middle','Ring','Little','Thumb'):
                     # Flatten contact pads and round the corners of each joint.
-                    x,y=cos(a),sin(a)
                     x=x*abs(x)**(-.24) if x else 0
                     y=y*abs(y)**(-.24) if y else 0
-                    verts.append(offset+.001*(centers[j]+u*p[3]*x+v*p[4]*y))
-                    continue
-                verts.append(offset+.001*(centers[j]+u*(p[3]*cos(a))+v*(p[4]*sin(a))))
+                verts.append(offset+.001*(centers[j]+u*p[3]*x+v*p[4]*y))
                 if j:
                     i=(j-1)*n+k
                     l=(j-1)*n+(k+1)%n
@@ -40,6 +38,8 @@ def fit(arm,mesh,aurora=False):
         faces.extend([tuple(reversed(range(n))),tuple(range(len(verts)-n,len(verts)))])
         data=bpy.data.meshes.new(label)
         data.from_pydata(verts,[],faces)
+        if inspect_part:
+            inspect_part(label,data)
         data.materials.append(mat)
         for poly in data.polygons:
             poly.use_smooth=len(poly.vertices)==4
