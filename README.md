@@ -1,5 +1,17 @@
 # H1R0 FRACTURE · LOST SIGNAL
 Одиночный сюжетный FPS для Windows x64. В работе P0. Игрового EXE пока нет.
+
+![Технический полигон с двумя мишенями и четырьмя укрытиями](Docs/Range.jpg)
+
+*Рендер Blender Cycles. Тестовая геометрия для проверки видимости. Игровой кадр UE5 пока недоступен.*
+
+### Что можно оценить
+- [Сюжет и маршрут через четыре зоны](Docs/GDD.md) · [Художественное направление](Docs/ART_DIRECTION.md)
+- [Результаты проверок](Reports/TEST_RESULTS.md) · [Ограничения](Docs/BLOCKERS.md)
+- [Логика винтовки](Source/Fracture/Weapons/WeaponState.h) · [Автотесты](Tests/WeaponState.cpp) · [Генератор полигона](Tools/Range.py)
+
+### Локальная проверка
+Для работы с ассетами нужен Blender 4.5.6. Подставь путь к своему blender.exe, если переносимая версия не распакована в .local.
 Из корня в PowerShell запусти `./Tools/Check.ps1`. Код 1 означает недостающие зависимости. Параметры -UE и -VS принимают корни установок.
 Для проверки обмена моделями запусти `& ./.local/blender-4.5.6-windows-x64/blender.exe -b -t 2 --factory-startup --python-exit-code 1 --python Tools/AssetSmoke.py`.
 [Состояние](Docs/PROJECT_STATE.md) · [Этапы](Docs/ROADMAP.md) · [Приёмка](Docs/ACCEPTANCE.md)
