@@ -3,7 +3,7 @@ from math import sin,cos,pi
 import bpy
 from mathutils import Vector as V
 
-def fit(arm,mesh):
+def fit(arm,mesh,aurora=False):
     ops=bpy.ops
     palm='Hand_R'
     mats=bpy.data.materials
@@ -25,6 +25,13 @@ def fit(arm,mesh):
                 raise ValueError(label)
             for k in range(n):
                 a=k*2*pi/n
+                if aurora and label in ('Index','Middle','Ring','Little','Thumb'):
+                    # Flatten contact pads and round the corners of each joint.
+                    x,y=cos(a),sin(a)
+                    x=x*abs(x)**(-.24) if x else 0
+                    y=y*abs(y)**(-.24) if y else 0
+                    verts.append(offset+.001*(centers[j]+u*p[3]*x+v*p[4]*y))
+                    continue
                 verts.append(offset+.001*(centers[j]+u*(p[3]*cos(a))+v*(p[4]*sin(a))))
                 if j:
                     i=(j-1)*n+k
@@ -82,8 +89,14 @@ def fit(arm,mesh):
         if k==3:
             path=[(x+max(0,3-j),y-4,h+2) for j,(x,y,h) in enumerate(path)]
         names=[digit+'_'+str(i)+'_R' for i in (1,2,3)]
+        profile=[.91,1,1,.99,.94,1,.98,.93,.89,.69,.23]
+        if aurora:
+            path=[(x+(k*k*.55 if j>=6 else 0),y+(.8 if j in (2,3,4) else 0),
+                   h+(1.5-k)*min(j,6)*.39) for j,(x,y,h) in enumerate(path)]
+            profile=[.98,1.04,1.01,.92,.97,1.04,.89,.94,.85,.72,.36]
+            patch((0,35,z),(1,0,0),(0,0,1),11,7,2.5,rubber,names[1])
         paths.update({key:(path[a],path[b]) for key,a,b in zip(names,[0,3,6],[3,6,10])})
-        tube(digit,[(*p,r*t,r*t) for p,t in zip(path,[.91,1,1,.99,.94,1,.98,.93,.89,.69,.23])],
+        tube(digit,[(*p,r*t,r*t) for p,t in zip(path,profile)],
              (0,0,1),hides,[names[min(j//3,2)] for j in range(11)],20)
         patch((-33,5,z-3),(0,1,0),(0,0,1),11,r*.8,3.3,fabric,names[2])
         patch((12,33,z), (1,0,0),(0,0,1),14,r*.74,3,rubber,names[0])
@@ -93,6 +106,17 @@ def fit(arm,mesh):
     # Fold the thumb diagonally across the index and middle, not out into space.
     thumb=[(20,-49,-45),(9,-43,-36),(-4,-36,-29),(-17,-33,-26),(-27,-30,-27),
            (-34,-25,-30),(-39,-18,-35),(-41,-10,-42),(-41,-6,-46),(-40,-5,-48)]
+    if aurora:
+        thumb=[(21,-47,-46),(13,-44,-39),(4,-40,-32),(-7,-36,-27),(-17,-32,-26),
+               (-25,-29,-29),(-32,-25,-35),(-36,-20,-42),(-37,-16,-46),(-37,-14,-49)]
+        # Segmented stretch panel and inset seam across the thenar eminence.
+        patch((20,-65,-48),(.59,-.72,-.32),(0,0,1),26,16,4,rubber)
+        for i in range(6):
+            patch((10+i*3,-55-i*3.5,-43-i*1.6),(0,0,1),(1,0,0),12,.9,1.5,fabric)
+        for i in range(11):
+            patch((5+2.5*i,-51-3*i,-57-i),(.64,-.76,0),(0,0,1),1.25,.44,.48,stitch)
+        for i in range(3):
+            patch((41,-85+i*4,-93),(1,0,0),(0,1,0),15,1.6,2,rubber)
     keys=['Thumb_'+str(i)+'_R' for i in (1,2,3)]
     paths.update({key:(thumb[j*3],thumb[j*3+3]) for j,key in enumerate(keys)})
     tube('Thumb',[(*p,r,r*.94) for p,r in zip(thumb,[17,17,15,13,12,12,11,10,7,3])],
@@ -100,7 +124,7 @@ def fit(arm,mesh):
     patch((-18,-43,-25),(-.96,.29,0),(0,0,1),15,8.7,3.5,rubber,keys[1])
     for j in range(4):
         patch((-14-j*3,-46+j,-25),(0,0,1),(1,0,0),5.3,.85,.86,fabric,keys[1])
-    patch((-48,-16,-36),(.1,.73,-.63),(0,0,1),10,7,3,rubber,keys[2])
+    patch((-42,-23,-39) if aurora else (-48,-16,-36),(.1,.73,-.63),(0,0,1),10,7,3,rubber,keys[2])
     patch((53,-20,-56),(0,1,0),(0,0,1),32,39,6,fabric)
     for i in range(4):
         z=-24-20*i

@@ -11,7 +11,7 @@ root=Path(__file__).resolve().parents[1]
 out=root/'Artifacts'/'Knives'
 out.mkdir(exist_ok=True,parents=True)
 styles=['Aurora','Vector','Ember']
-colors=[(.46,.09,1.),(.04,.77,.93),(1.,.19,.025)]
+colors=[(.38,.15,.95),(.04,.77,.93),(1.,.19,.025)]
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 index=int(args[0]) if args else 0
 name=styles[index]
@@ -43,7 +43,7 @@ bm.free()
 mesh.name='Glove_R'
 sys.path.insert(0,str(root/'Tools'))
 from KnifeGrip import fit
-offset=fit(arm,mesh)
+offset=fit(arm,mesh,aurora=index==0)
 wrist=arm.data.bones["Hand_R"].head_local.copy()
 
 def finish(label,rgb,metal=.85,rough=.24,emission=0):
@@ -71,7 +71,7 @@ def finish(label,rgb,metal=.85,rough=.24,emission=0):
     return mat
 
 edge=finish('Honed',(.68,.78,.88),.98,.135)
-plate=finish('Tempered',[(.23,.12,.39),(.115,.18,.22),(.37,.155,.052)][index],.9,.22)
+plate=finish('Tempered',[(.155,.115,.235),(.115,.18,.22),(.37,.155,.052)][index],.9,.22)
 dark=finish('DLC',(.028,.036,.049),.68,.31)
 rubber=finish('Grip',(.018,.023,.03),.05,.52)
 trim=finish('Anodized',color,.59,.22)
@@ -117,6 +117,11 @@ sections=[
   (91,-15,13),(96,-16,13),(109,-16,13),(131,-5,12),(149,9,9.5)],
  [(0,-13,14),(12,-13,14),(16,-17,14),(36,-18,14),(60,-19,14),
   (82,-19,15),(95,-18,17),(103,-16,18),(116,-11,16),(131,-3,13),(147,8,8.5)]][index]
+if index==0:
+    # Smooth the sweep with quadratic corner cuts, keeping the heel and tip.
+    for _ in range(2):
+        sections=[sections[0]]+[tuple(a*(1-t)+b*t for a,b in zip(u,v))
+            for u,v in zip(sections,sections[1:]) for t in (.25,.75)]+[sections[-1]]
 verts=[]
 faces=[]
 slots=[]
@@ -144,6 +149,12 @@ items.append(blade)
 for sign in (-1,1):
     # Flush inlays stop before the tapered tip.
     track=[(x+(y-x)*.59,z) for z,x,y in sections[1:-3]]
+    if index==0:
+        track=[(x+(y-x)*.59,z) for z,x,y in sections if 17<z<118][::3]
+        for j in range(5):
+            piece((10,sign*3.44,21+j*3),(4,.35,.8),dark,28,.1)
+        for j in range(3):
+            piece((-20+j*3,sign*11.5,-4),(1,.6,4),trim,22,.15)
     for a,b in zip(track,track[1:]):
         ribbon(a,b,1.35,trim,sign*3.32)
         ribbon(a,b,.34,arc,sign*3.54)
@@ -153,6 +164,11 @@ for sign in (-1,1):
         disc((0,sign*14,z),4,2,edge,20)
         disc((0,sign*15,z),2.6,1,dark,6)
     piece((0,sign*10,-66),(29,9,119),rubber,bevel=4)
+    if index==0:
+        piece((0,sign*14.6,-66),(23,1,91),plate,bevel=.45)
+        for j in range(9):
+            piece((0,sign*15.2,-34-j*8),(19,1.2,5),rubber,-16,.5)
+        continue
     for j in range(12):
         piece((0,sign*14.4,-27-j*7),(24,1.1,2.5),dark,18,.42)
 piece((0,0,-64),(31,20,129),dark,bevel=4)
@@ -235,10 +251,10 @@ for pos,energy,tint,size in [((-.35,-.3,.34),8,(1,.93,.8),.36),
 ops.mesh.primitive_plane_add(size=4,location=(0,.62,0),rotation=(pi/2,0,0))
 back=finish('Backdrop',(.009,.014,.024),0,.85)
 bpy.context.object.data.materials.append(back)
-scene.cycles.samples=4
+scene.cycles.samples=16 if index==0 else 4
 scene.cycles.max_bounces=2
-scene.render.resolution_x=640
-scene.render.resolution_y=448
+scene.render.resolution_x=1000 if index==0 else 640
+scene.render.resolution_y=700 if index==0 else 448
 scene.render.image_settings.quality=92
 scene.render.filepath='//Frames/'
 ops.wm.save_as_mainfile(filepath=str(out/(name+'.blend')))

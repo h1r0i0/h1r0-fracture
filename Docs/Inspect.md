@@ -5,6 +5,8 @@
 ## Aurora · дуга с импульсом подсветки
 ![Aurora](Aurora.webp)
 
+[Контактный лист · 9 фаз](AuroraSheet.jpeg) · Для обновления только Aurora выполнить генерацию с индексом 0, GripReverse и InspectMotion для Aurora, затем python Tools/AuroraSheet.py.
+
 [Начало](Aurora1.jpeg) · [Хват крупно](Aurora37.jpeg) · [Обратная сторона](AuroraReverse.jpeg)
 
 ## Vector · угловатое остриё и холодный блик
