@@ -26,3 +26,9 @@
 
 Черновой макет для проверки осмотра и хода магазина. Руки, скелет, финальные поверхности и анимации UE ещё не готовы.
 Запусти команду Blender из раздела локальной проверки с Tools/Rifle.py вместо Tools/AssetSmoke.py. В Artifacts/Rifle появятся R01.blend и R01.fbx. Открой .blend и запусти воспроизведение с первого кадра. Осмотр занимает кадры 1–60, движение магазина 66–126, маркер фиксации установлен на 116. Генерация перезаписывает эти файлы и Docs/Rifle.jpg.
+
+## Проверка патрульного
+После генерации полигона запусти Blender в фоне с Tools/PatrolSight.py вместо Tools/AssetSmoke.py. Скрипт создаст Artifacts/Range/Sight.cpp по трассировкам от глаз и ствола до движущейся точки. Проверить все сценарии из PowerShell можно командой
+```powershell
+clang++ -std=c++20 -Wall -Wextra -Werror -fsyntax-only Tests/HumanPatrol.cpp Tests/WeaponState.cpp Tests/FirstPerson.cpp Artifacts/Range/Sight.cpp
+```
