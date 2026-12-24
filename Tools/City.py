@@ -1,5 +1,6 @@
 """FRACTURE | Modular street elevations. Run from repository root."""
 from pathlib import Path
+import sys
 import bpy
 import bmesh
 from mathutils import Vector, Matrix
@@ -161,12 +162,25 @@ for name in ("Court","Plant"):
     op.object.mode_set(mode='OBJECT')
     original = validate(obj)
     path = str(output/(obj.name+".fbx"))
+    collision_name = "UCX_"+obj.name+"_00"
+    op.mesh.primitive_cube_add(size=1)
+    hull = bpy.context.object
+    hull.name = collision_name
+    hull.data.transform(Matrix.Translation((3,-.1,1.8)) @ Matrix.Diagonal((6,.84,3.6,1)))
+    obj.select_set(True)
     op.export_scene.fbx(filepath=path,use_selection=True,bake_anim=False)
     bpy.data.objects.remove(obj,do_unlink=True)
     for m in palette.values():
         m.name = "Source_"+m.name.removeprefix("Source_")
+    bpy.data.objects.remove(hull,do_unlink=True)
     op.import_scene.fbx(filepath=path)
-    obj, = bpy.context.selected_objects
+    hull, = [m for m in bpy.context.selected_objects if m.name == collision_name]
+    obj, = [m for m in bpy.context.selected_objects if m != hull]
+    assert len(hull.data.vertices) == 8 and len(hull.data.loop_triangles) == 12
+    corners = {tuple(round(c,4) for c in hull.matrix_world @ v.co) for v in hull.data.vertices}
+    assert corners == {(x,y,z) for x in (0,6) for y in (-.52,.32) for z in (0,3.6)}
+    print(name, "vertices", len(obj.data.vertices), "UCX", hull.name, len(corners))
+    bpy.data.objects.remove(hull,do_unlink=True)
     print(name,original,validate(obj),flush=True)
     assert original == validate(obj)
     for i in (-1,0,1):
@@ -178,7 +192,8 @@ for name in ("Court","Plant"):
     camera.location = (5.85,-9.75,1.12)
     camera.rotation_euler = (Vector((3,-.13,1.84))-camera.location).to_track_quat('-Z','Y').to_euler()
     scene.render.filepath = str(Path("Docs/City"+name+".jpeg").resolve())
-    op.render.render(write_still=True)
+    if '--export-only' not in sys.argv:
+        op.render.render(write_still=True)
     for tile in list(scene.objects):
         if tile.type=="MESH":
             bpy.data.objects.remove(tile,do_unlink=True)
