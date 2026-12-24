@@ -37,11 +37,12 @@ constexpr EShotResult FireAt(long long NowMs, FWeaponState& Weapon,
 {
     if (!Shooter.Alive() || Damage <= 0 || &Shooter == &Target || !Weapon.TryFire(NowMs))
         return EShotResult::Rejected;
-    const auto Path = TraceToAim();
-    if (Path == ETraceResult::Blocked)
-        return EShotResult::Obstructed;
-    if (Path != ETraceResult::Target)
-        return EShotResult::Miss;
+    switch (TraceToAim())
+    {
+        case ETraceResult::Blocked: return EShotResult::Obstructed;
+        case ETraceResult::Target: break;
+        default: return EShotResult::Miss;
+    }
     const auto Result = Target.Apply(Damage);
     if (Result == EDamageResult::Killed)
         return EShotResult::Kill;
