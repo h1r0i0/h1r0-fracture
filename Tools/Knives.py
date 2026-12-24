@@ -44,6 +44,7 @@ mesh.name='Glove_R'
 sys.path.insert(0,str(root/'Tools'))
 from KnifeGrip import fit
 offset=fit(arm,mesh)
+wrist=arm.data.bones["Hand_R"].head_local.copy()
 
 def finish(label,rgb,metal=.85,rough=.24,emission=0):
     mat=bpy.data.materials.new(label)
@@ -109,12 +110,13 @@ def ribbon(a,b,w,mat,y):
 
 # Each cross-section describes the spine, fuller and changing grind angle.
 sections=[
- [(0,-16,16),(15,-18,19),(39,-17,21),(71,-19,22),(105,-26,19),
-  (132,-39,9),(154,-55,-11),(168,-68,-39),(173,-79,-78)],
- [(0,-18,17),(18,-18,17),(23,-15,17),(83,-15,17),(93,-18,17),
-  (138,-18,17),(158,-18,-3),(177,-18,-17.6)],
- [(0,-14,14),(23,-17,17),(59,-18,20),(91,-14,23),(124,-1,29),
-  (147,17,41),(158,34,56),(163,53,66),(165,70,71)]][index]
+ [(0,-14,14),(10,-14,14),(14,-19,14),(22,-20,14),(38,-20,14),
+  (60,-19,13),(82,-18,11),(97,-18,9),(111,-19,5),(124,-21,-2),
+  (134,-24,-11),(143,-28,-27.6)],
+ [(0,-14,13),(11,-14,13),(15,-17,13),(23,-17,13),(27,-15,13),
+  (91,-15,13),(96,-16,13),(109,-16,13),(131,-5,12),(149,9,9.5)],
+ [(0,-13,14),(12,-13,14),(16,-17,14),(36,-18,14),(60,-19,14),
+  (82,-19,15),(95,-18,17),(103,-16,18),(116,-11,16),(131,-3,13),(147,8,8.5)]][index]
 verts=[]
 faces=[]
 slots=[]
@@ -140,39 +142,30 @@ blade=bpy.data.objects.new(name,data)
 scene.collection.objects.link(blade)
 items.append(blade)
 for sign in (-1,1):
-    track=[(x+(y-x)*.59,z) for z,x,y in sections[1:-2]]
+    # Flush inlays stop before the tapered tip.
+    track=[(x+(y-x)*.59,z) for z,x,y in sections[1:-3]]
     for a,b in zip(track,track[1:]):
-        ribbon(a,b,2.4,trim,sign*3.49)
-        ribbon(a,b,.65,arc,sign*3.75)
-    for j in range(5):
-        piece((3.7,sign*3.62,6+j*1.65),(3,.36,.67),edge,12,.12)
+        ribbon(a,b,1.35,trim,sign*3.32)
+        ribbon(a,b,.34,arc,sign*3.54)
     for j in range(3):
-        z=-11-j*62
-        disc((0,sign*16,z),5.1,2.6,edge)
-        disc((0,sign*17.6,z),3.4,1.3,dark,6)
-        disc((0,sign*18.35,z),1.45,.55,trim,6)
-piece((0,0,-72),(31,29,145),dark,bevel=6)
-for j in range(13):
-    piece((0,0,-26-j*8),(34,31,6.9),rubber,bevel=2.3)
-piece((0,0,-4),(64 if index!=2 else 51,32,10),plate,bevel=3)
-piece((0,0,-1),(51,29,3),trim,bevel=1)
-piece((0,0,-143),(36,34,13),plate,bevel=3)
-piece((0,0,-137),(35,33,3),arc,bevel=1)
-if index==0:
-    for k in (-1,1):
-        piece((k*23,0,4),(7,18,23),dark,k*23,2)
-        piece((k*24,-9,5),(2,.7,15),arc,k*23,.3)
-elif index==1:
-    for j in range(7):
-        piece((17,0,30+j*6),(4,4,3.6),dark,26)
-    piece((24,0,7),(12,13,25),dark,17,2)
-    disc((25,0,8),3,14,trim,6)
+        piece((1,sign*3.5,5+j*1.8),(4,.32,.72),edge,-32,.09)
+    for z in (-14,-118):
+        disc((0,sign*14,z),4,2,edge,20)
+        disc((0,sign*15,z),2.6,1,dark,6)
+    piece((0,sign*10,-66),(29,9,119),rubber,bevel=4)
+    for j in range(12):
+        piece((0,sign*14.4,-27-j*7),(24,1.1,2.5),dark,18,.42)
+piece((0,0,-64),(31,20,129),dark,bevel=4)
+piece((-4,0,-4),(47,23,8),dark,bevel=3)
+piece((-4,0,-1),(43,21,1.5),trim,bevel=.6)
+piece((-22,0,-8),(9,20,17),dark,-30,3)
+piece((0,0,-126),(30,24,5),trim,bevel=2)
+if index==2:
+    ops.mesh.primitive_torus_add(major_segments=40,minor_segments=10,major_radius=.016,minor_radius=.003,
+        location=(.002,0,-.143),rotation=(pi/2,0,0))
+    assign(bpy.context.object,dark)
 else:
-    ops.mesh.primitive_torus_add(major_radius=.022,minor_radius=.0045,
-        location=(.014,0,-.165),rotation=(pi/2,0,0))
-    assign(bpy.context.object,plate)
-    for j in range(9):
-        piece((-16,0,12+j*5),(5,4,1.9),trim,-18)
+    piece((0,0,-130),(31,25,8),dark,bevel=3)
 ops.object.select_all(action='DESELECT')
 for o in items:
     o.select_set(True)
@@ -190,11 +183,22 @@ print('KNIFE',name,len(blade.data.vertices),len(blade.data.loop_triangles),flush
 def motion(t):
     wave=.5-.5*cos(t*2*pi)
     turn=sin(t*2*pi)*wave
-    pitch=[6,3,1][index]+[8,12,12][index]*wave
-    swing=[-41,-45,-46][index]+[23,50,27][index]*wave
-    twist=[26,28,29][index]+[35,-39,32][index]*turn
-    q=M.Translation(V((.042-.073*wave,.042+.035*wave,-.012+.013*wave)))
-    return q@Euler(tuple(map(radians,(pitch,swing,twist))),'ZXY').to_matrix().to_4x4()
+    target=V((.085-.065*wave,-.062+.025*wave,-.06+.019*wave))
+    hand.location=rest.to_3x3().inverted()@(target-wrist)
+    hand.keyframe_insert("location", frame=f)
+    scene.frame_set(f)
+    bpy.context.view_layer.update()
+    fore=arm.pose.bones['Forearm_R']
+    axis=(fore.tail-fore.head).normalized()
+    palm=(offset+V((.025,.018,-.055))-wrist).normalized()
+    def basis(y):
+        x=y.cross(V((0,0,1))).normalized()
+        return M((x,y,x.cross(y))).transposed()
+    neutral=basis(axis)@basis(palm).transposed()
+
+    roll=[-49,-45,-53][index]+[33,34,39][index]*wave+10*turn
+    rot=M.Rotation(radians(roll),3,axis)@neutral
+    return M.Translation(target)@rot.to_4x4()@M.Translation(-wrist)
 
 rest=arm.data.bones['Hand_R'].matrix_local
 hand=arm.pose.bones['Hand_R']
@@ -208,8 +212,8 @@ for f in range(1,74):
         obj.keyframe_insert('location',frame=f)
         obj.keyframe_insert('rotation_quaternion',frame=f)
 scene.frame_set(1)
-scene.camera.location=(0,-.405,.035)
-scene.camera.rotation_euler=(radians(84),0,0)
+scene.camera.location=(0,-.465,.052)
+scene.camera.rotation_euler=(radians(92),0,0)
 scene.camera.data.lens=32
 scene.world.color=(.036,.052,.088)
 for obj in list(scene.objects):
@@ -225,7 +229,7 @@ for pos,energy,tint,size in [((-.35,-.3,.34),8,(1,.93,.8),.36),
     light.data.size=size
     light.data.size_y=.047
     light.data.color=tint
-    light.data.energy=energy*.56
+    light.data.energy=energy*.34
     light.rotation_euler=(-V(pos)).to_track_quat('-Z','Y').to_euler()
 # Painted studio cyclorama with a soft cyan horizon.
 ops.mesh.primitive_plane_add(size=4,location=(0,.62,0),rotation=(pi/2,0,0))

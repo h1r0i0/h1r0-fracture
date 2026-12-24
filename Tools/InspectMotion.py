@@ -19,7 +19,7 @@ scene.frame_set(1)
 blade=None if rifle else scene.objects['SM_'+name]
 bind=hand.matrix.inverted()@blade.matrix_world if blade else None
 initial=hand.matrix.copy()
-max_delta=max_turn=max_gap=0
+max_delta=max_turn=max_gap=max_bend=0
 prev=initial
 for frame in range(1,scene.frame_end+1):
     scene.frame_set(frame)
@@ -27,12 +27,16 @@ for frame in range(1,scene.frame_end+1):
     max_turn=max(max_turn,math.degrees(min(angle,math.tau-angle)))
     prev=hand.matrix.copy()
     if blade:
+        fore=arm.pose.bones["Forearm_R"]
+        palm=blade.matrix_world @ Vector((.025,.018,-.055)) - hand.head
+        max_bend=max(max_bend,math.degrees(palm.angle(fore.tail-fore.head)))
         delta=hand.matrix.inverted()@blade.matrix_world-bind
         max_delta=max(max_delta,max(abs(x) for row in delta for x in row))
     max_gap=max(max_gap,(arm.pose.bones['Forearm_R'].tail-hand.head).length)
 loop=(initial.translation-hand.head).length
 print('CONTACT',name,'matrix error',max_delta,'wrist',max_gap,'max rotation',max_turn,'loop',loop,flush=True)
-if max_gap>.002 or loop>.0001 or max_turn>25 or max_delta>.0001:
+print("BEND",name,max_bend,flush=True)
+if max_bend>8 or max_gap>.002 or loop>.0001 or max_turn>25 or max_delta>.0001:
     raise ValueError('Motion discontinuity')
 
 scene.render.resolution_x=400
