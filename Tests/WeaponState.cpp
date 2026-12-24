@@ -48,3 +48,19 @@ static_assert(!FWeaponState(0, 0, 5, 100).IsValid());
 static_assert(!FWeaponState(30, 31, 5, 100).TryFire(0));
 static_assert(!FWeaponState(30, 1, -1, 100).IsValid());
 static_assert(!FWeaponState(30, 1, 1, 0).IsValid());
+
+constexpr bool CheckInspectToReload()
+{
+    for (int Loaded = 0; Loaded < 30; ++Loaded)
+    {
+        FWeaponState Gun(30, Loaded, 30, 100);
+        const auto Inspect = Gun.Begin(Action::Inspect);
+        const auto Reload = Gun.Begin(Action::Reload);
+        if (!Inspect || !Reload || Gun.End(Inspect) || Gun.CommitMagazine(Inspect)
+            || Gun.Action() != Action::Reload || Gun.Magazine() != Loaded
+            || !Gun.CommitMagazine(Reload) || !Gun.End(Reload)
+            || Gun.Magazine() != 30 || Gun.Reserve() != Loaded) return false;
+    }
+    return true;
+}
+static_assert(CheckInspectToReload());

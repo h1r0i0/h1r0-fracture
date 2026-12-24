@@ -1,6 +1,10 @@
 # H1R0 FRACTURE · LOST SIGNAL
 [![Native C++ checks](https://github.com/h1r0i0/h1r0-fracture/actions/workflows/native.yml/badge.svg)](https://github.com/h1r0i0/h1r0-fracture/actions/workflows/native.yml)
 
+[**Осмотр трёх ножей и R-01 · анимации и проверка хвата**](Docs/Inspect.md)
+
+![Aurora](Docs/Aurora.webp)
+
 ## Художественная проверка
 
 | [Ретранслятор A-07](Docs/Relay.md) | [Шлем M4 на манекене](Docs/Helmet.md) |
