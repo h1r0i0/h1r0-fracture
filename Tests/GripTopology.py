@@ -33,3 +33,7 @@ print('Topology',counts,'sides',sum(row[0] for row in counts.values()),flush=Tru
 assert len(counts)==5
 for key,row in counts.items():
     assert row == (180 if key=='Thumb' else 200,0,0,0,0,0), (key,row)
+import json
+(Path(__file__).resolve().parents[1]/'Reports/GripTopology.json').write_text(
+    json.dumps(dict(columns=['quads','unreachable','isolated','degenerate','bad_edges','bad_vertices'],
+                    parts=counts),indent=2)+'\n')

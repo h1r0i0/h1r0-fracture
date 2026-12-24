@@ -1,6 +1,6 @@
 {
   "asset": "Aurora",
-  "threads": 2,
+  "threads": 6,
   "blender": ".local/blender-4.5.6-windows-x64/blender.exe",
   "modules": {
     "Asset Generator": "asset",

@@ -1,0 +1,52 @@
+{
+  "columns": [
+    "quads",
+    "unreachable",
+    "isolated",
+    "degenerate",
+    "bad_edges",
+    "bad_vertices"
+  ],
+  "parts": {
+    "Index": [
+      200,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Middle": [
+      200,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Ring": [
+      200,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Little": [
+      200,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Thumb": [
+      180,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

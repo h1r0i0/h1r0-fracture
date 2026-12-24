@@ -15,6 +15,11 @@ AURORA = "Artifacts/Knives/Aurora.blend"
 FRAMES = [f"Artifacts/Frames/Aurora/{i:03}.jpeg" for i in range(1, 73, 3)]
 # Script, source blend, additional dependencies, outputs, script arguments
 STAGES = {
+    "topology": ("../Tests/GripTopology.py", "Artifacts/Hands/Viewmodel.blend", ["Tools/KnifeGrip.py"],
+                 ["Reports/GripTopology.json"], []),
+    "seam": ("../Tests/GripSeam.py", AURORA, [], ["Reports/GripSeam.json"], []),
+    "compare": ("CompareGrip.py", None, ["Docs/AuroraBefore.jpeg","Docs/Aurora37.jpeg"],
+                ["Docs/AuroraCompare.jpeg"], []),
     "asset": ("Knives.py", "Artifacts/Hands/Viewmodel.blend", ["Tools/KnifeGrip.py"],
               [AURORA, "Artifacts/Knives/SM_Aurora.fbx", "Docs/Aurora1.jpeg", "Docs/Aurora37.jpeg"], ["--", "0"]),
     "reverse": ("GripReverse.py", AURORA, [],
@@ -23,8 +28,8 @@ STAGES = {
     "qa": ("GripQA.py", AURORA, [], ["Reports/Grip.json"], []),
     "sheet": ("AuroraSheet.py", None, FRAMES, ["Docs/AuroraSheet.jpeg", "Docs/Aurora.webp"], []),
 }
-DEPENDENCIES = {"asset": [], "reverse": ["asset"], "motion": ["asset"],
-                "qa": ["asset"], "sheet": ["reverse", "motion", "qa"]}
+DEPENDENCIES = {"topology": [], "asset": ["topology"], "seam": ["asset"], "compare": ["asset"], "reverse": ["asset"], "motion": ["asset"],
+                "qa": ["asset","seam"], "sheet": ["qa","compare","reverse","motion"]}
 
 
 def digest(path):
